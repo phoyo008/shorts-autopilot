@@ -1,0 +1,5 @@
+google-api-python-client==2.202.0
+google-auth-oauthlib==1.5.0
+yt-dlp>=2026.10.26
+# Apple Vision face detector for the clipper (optional: falls back to the curator model)
+pyobjc-framework-Vision>=13.0; sys_platform == "darwin"

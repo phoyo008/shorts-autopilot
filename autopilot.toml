@@ -1,0 +1,65 @@
+# Autopilot channel settings. No secrets live here: API keys stay in config.toml
+# and YouTube credentials stay in storage/autopilot/ (both are git-ignored).
+
+[channel]
+# What the channel is about. Every topic the pipeline picks comes from this.
+# Stock-footage-friendly niches (science, nature, space, history, money,
+# psychology) work best because the visuals come from stock footage.
+niche = "surprising science and nature facts most people have never heard"
+language = "en-US"
+
+[video]
+videos_per_run = 1
+# Target narration length. ~110 words is roughly 40-45 seconds of speech.
+script_words = 110
+voice_name = "en-US-BrianNeural-Male"
+# "pixabay" needs pixabay_api_keys in config.toml ("pexels" works the same way
+# with pexels_api_keys). Use "local" with local_materials to render from your
+# own clips instead. "codex_image" generates one AI image per script keyword
+# through your ChatGPT subscription (run `python -m autopilot chatgpt-login`).
+video_source = "codex_image"
+local_materials = []
+# With an AI-image source, scenes about a specific named artwork use the real
+# public-domain image (Wikimedia Commons, Art Institute of Chicago) when one
+# is found, and an AI image otherwise.
+use_real_images = true
+
+[curator]
+# A vision model running locally in Ollama checks every image against the
+# narration. Rejected scenes go back with its suggestion, only those images are
+# regenerated, and the video is re-cut, for up to three rounds. If scenes are
+# still rejected the video is held back from upload until you run
+# `python -m autopilot approve <id>`.
+# For AI-image videos (video_source = "codex_image") only.
+# For clips cut by `python -m autopilot clip` the same model checks that the
+# pictures fit what is being said. Faces and titles are found by Apple's Vision
+# framework (fast; the model is only the fallback), so the vertical crop
+# follows the speaker and a title card is shown whole instead of sliced.
+# If the model is not running the clip is held for review.
+enabled = true
+model = "qwen2.5vl:32b"
+
+[clipper]
+# `python -m autopilot clip` searches YouTube for long Creative Commons videos
+# matching this query and cuts Shorts out of the best moments. Leave empty to
+# search for the channel niche.
+search_query = "science documentary"
+clips_per_video = 3
+# Anyone can tick "Creative Commons" on an upload, including channels that
+# re-upload TV documentaries they do not own. List channel names here to only
+# clip from sources you have checked; leave empty to accept any CC video.
+trusted_channels = []
+
+[upload]
+enabled = true
+# Keep "private" until you have reviewed a few videos, then switch to "public".
+# Note: YouTube forces API uploads to private until your Google Cloud project
+# passes the YouTube API audit, whatever is set here.
+privacy_status = "private"
+# 27 = Education, 28 = Science & Technology, 20 = Gaming, 24 = Entertainment.
+category_id = "27"
+made_for_kids = false
+# Delete a video's local folder (final cut, images, audio) as soon as YouTube
+# has it, so the disk does not fill up. The copy on YouTube becomes the only
+# one. `python -m autopilot cleanup` does the same for older uploads.
+delete_after_upload = true
